@@ -384,8 +384,21 @@ describe("parseStreamPresets", () => {
 });
 
 describe("upgrade scripts", () => {
-  it("has no placeholder upgrade scripts", () => {
-    assert.deepEqual(require("../upgrades"), []);
+  const [splitVolumeStep] = require("../upgrades");
+  const upgrade = (config) =>
+    splitVolumeStep({}, { config, actions: [], feedbacks: [] }).updatedConfig;
+
+  it("copies the single volume step to both the up and down step", () => {
+    assert.deepEqual(upgrade({ host: "living.local", volumeStepDb: 4 }), {
+      host: "living.local",
+      volumeUpStepDb: 4,
+      volumeDownStepDb: 4,
+    });
+  });
+
+  it("leaves configs without the single volume step alone", () => {
+    assert.equal(upgrade(null), null);
+    assert.equal(upgrade({ volumeUpStepDb: 3, volumeDownStepDb: 1 }), null);
   });
 });
 

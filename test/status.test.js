@@ -328,7 +328,7 @@ describe("status polling", () => {
     it("keeps status requests at least the minimum spacing apart", async () => {
       context = await createInstance();
       const { instance, player } = context;
-      instance.minStatusRequestSpacingMs = 200;
+      instance.minStatusRequestSpacingMs = 600;
       await instance.configUpdated({ ...instance.config });
       await waitFor(() => player.waitingLongPolls === 1);
       player.requests = [];

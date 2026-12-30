@@ -123,12 +123,15 @@ describe("actions", () => {
     });
 
     it("uses the configured step", async () => {
-      const { instance, player } = await setup({ volumeStepDb: 3 });
+      const { instance, player } = await setup({
+        volumeUpStepDb: 3,
+        volumeDownStepDb: 5,
+      });
       await runAction(instance, "volumeUp");
       await runAction(instance, "volumeDown");
       assert.deepEqual(
         player.paths.filter((p) => p.startsWith("/Volume")),
-        ["/Volume?db=3", "/Volume?db=-3"],
+        ["/Volume?db=3", "/Volume?db=-5"],
       );
     });
   });
