@@ -5,6 +5,7 @@ const DEFAULTS = Object.freeze({
   port: 11000,
   pollIntervalSeconds: 5,
   volumeStepDb: 2,
+  resendVolumeOnSourceChange: false,
   streamPresets: "",
 });
 
@@ -19,6 +20,7 @@ function SetConfigurationFieldDefaultValues(self, config) {
   config.port ||= DEFAULTS.port;
   config.pollIntervalSeconds ||= DEFAULTS.pollIntervalSeconds;
   config.volumeStepDb ||= DEFAULTS.volumeStepDb;
+  config.resendVolumeOnSourceChange ??= DEFAULTS.resendVolumeOnSourceChange;
   config.streamPresets = (
     config.streamPresets || DEFAULTS.streamPresets
   ).trim();
@@ -60,6 +62,14 @@ function GetConfigurationFields(self) {
       default: DEFAULTS.volumeStepDb,
       min: 1,
       max: 10,
+    },
+    {
+      id: "resendVolumeOnSourceChange",
+      type: "checkbox",
+      label: "Re-send volume after a source change",
+      tooltip:
+        "Turn this on if your player stays silent after switching source, e.g. between TV and radio, until you change the volume. The current volume is sent again shortly after each switch. Nothing is sent while the player is muted.",
+      default: DEFAULTS.resendVolumeOnSourceChange,
     },
     {
       id: "streamPresets",

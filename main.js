@@ -24,6 +24,8 @@ const LONG_POLL_GRACE_MS = 10000;
 // and without long polling, poll at most once every 30 seconds
 const MIN_STATUS_REQUEST_SPACING_MS = 1000;
 const MIN_REGULAR_POLL_INTERVAL_SECONDS = 30;
+// Gives the player time to finish switching source before re-sending the volume
+const VOLUME_RESEND_DELAY_MS = 1500;
 
 // BluOS repeat states
 const REPEAT_QUEUE = 0;
@@ -84,6 +86,9 @@ class ModuleInstance extends InstanceBase {
     this._lastStatusRequestAt = 0;
     this.minStatusRequestSpacingMs = MIN_STATUS_REQUEST_SPACING_MS;
     this.minRegularPollIntervalSeconds = MIN_REGULAR_POLL_INTERVAL_SECONDS;
+    this.volumeResendDelayMs = VOLUME_RESEND_DELAY_MS;
+    this._lastSource = null;
+    this._volumeResendTimer = null;
     this.pollIntervalSeconds = DEFAULTS.pollIntervalSeconds;
     this.currentStream = null;
     Object.assign(this, UNKNOWN_PLAYER_STATE);
@@ -159,6 +164,7 @@ class ModuleInstance extends InstanceBase {
       // Don't show the last known state as if it were current
       this._stateResetCount++;
       this._isStateUnknown = true;
+      this.resetSourceTracking();
       this.updateState(UNKNOWN_PLAYER_STATE);
       // A long poll can be held for up to 100 seconds when nothing changes on
       // the player, so cancel it and reconnect with a plain status request
@@ -366,6 +372,7 @@ class ModuleInstance extends InstanceBase {
   }
 
   async increaseVolumeAsync() {
+    this.cancelVolumeResend();
     await this.sendCommandAsync(
       `/Volume?db=${this.config.volumeStepDb}`,
       "Error increasing volume",
@@ -373,6 +380,7 @@ class ModuleInstance extends InstanceBase {
   }
 
   async decreaseVolumeAsync() {
+    this.cancelVolumeResend();
     await this.sendCommandAsync(
       `/Volume?db=${-this.config.volumeStepDb}`,
       "Error decreasing volume",
@@ -380,6 +388,7 @@ class ModuleInstance extends InstanceBase {
   }
 
   async setVolumeAsync(level) {
+    this.cancelVolumeResend();
     const volume = Math.round(Math.min(100, Math.max(0, Number(level) || 0)));
     await this.sendCommandAsync(
       `/Volume?level=${volume}`,
@@ -398,6 +407,45 @@ class ModuleInstance extends InstanceBase {
 
   async toggleMuteAsync() {
     await this.setMuteAsync(!this.isMuted);
+  }
+
+  /**
+   * Some players stay silent after switching source until they receive a
+   * volume command. When enabled, sends the current volume again shortly after
+   * the source changed, whether Companion or something else switched it.
+   */
+  handleSource(source) {
+    // No source is reported in between, so compare with the last known one
+    if (!source || source === this._lastSource) {
+      return;
+    }
+    const isFirstSource = this._lastSource === null;
+    this._lastSource = source;
+    if (isFirstSource || !this.config.resendVolumeOnSourceChange) {
+      return;
+    }
+
+    this.cancelVolumeResend();
+    this._volumeResendTimer = setTimeout(() => {
+      this._volumeResendTimer = null;
+      // Setting the volume could unmute the player, and a negative volume
+      // means that the player has a fixed volume
+      if (this.isMuted || this.volume === null || this.volume < 0) {
+        return;
+      }
+      this.log("debug", `Source changed, re-sending volume ${this.volume}`);
+      this.setVolumeAsync(this.volume);
+    }, this.volumeResendDelayMs);
+  }
+
+  cancelVolumeResend() {
+    clearTimeout(this._volumeResendTimer);
+    this._volumeResendTimer = null;
+  }
+
+  resetSourceTracking() {
+    this.cancelVolumeResend();
+    this._lastSource = null;
   }
 
   /**
@@ -482,6 +530,10 @@ class ModuleInstance extends InstanceBase {
       nowPlayingLine3: getText(status.title3) || null,
       artworkUrl: this.getArtworkUrl(getText(status.image)),
     });
+    // All inputs (e.g. HDMI and optical) share one service, so add the input
+    this.handleSource(
+      playbackSource && `${playbackSource}:${getText(status.inputId)}`,
+    );
   }
 
   getArtworkUrl(image) {
@@ -567,6 +619,7 @@ class ModuleInstance extends InstanceBase {
   stopStatusPolling() {
     this._pollGeneration++;
     this._statusEtag = null;
+    this.resetSourceTracking();
     if (this._pollAbortController) {
       this._pollAbortController.abort();
       this._pollAbortController = null;

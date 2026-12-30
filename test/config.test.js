@@ -16,6 +16,7 @@ describe("config", () => {
       port: 11000,
       pollIntervalSeconds: 5,
       volumeStepDb: 2,
+      resendVolumeOnSourceChange: false,
       streamPresets: "",
     });
   });
@@ -26,6 +27,7 @@ describe("config", () => {
       port: 11001,
       pollIntervalSeconds: 10,
       volumeStepDb: 4,
+      resendVolumeOnSourceChange: true,
       streamPresets: "Jazz=https://jazz.example/live",
     });
     assert.deepEqual(config, {
@@ -33,6 +35,7 @@ describe("config", () => {
       port: 11001,
       pollIntervalSeconds: 10,
       volumeStepDb: 4,
+      resendVolumeOnSourceChange: true,
       streamPresets: "Jazz=https://jazz.example/live",
     });
   });
