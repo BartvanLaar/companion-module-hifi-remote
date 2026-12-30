@@ -4,7 +4,8 @@ const DEFAULTS = Object.freeze({
   host: "",
   port: 11000,
   pollIntervalSeconds: 5,
-  volumeStepDb: 2,
+  volumeUpStepDb: 2,
+  volumeDownStepDb: 2,
   resendVolumeOnSourceChange: false,
   streamPresets: "",
 });
@@ -19,7 +20,8 @@ function SetConfigurationFieldDefaultValues(self, config) {
   config.host = (config.host || DEFAULTS.host).trim();
   config.port ||= DEFAULTS.port;
   config.pollIntervalSeconds ||= DEFAULTS.pollIntervalSeconds;
-  config.volumeStepDb ||= DEFAULTS.volumeStepDb;
+  config.volumeUpStepDb ||= DEFAULTS.volumeUpStepDb;
+  config.volumeDownStepDb ||= DEFAULTS.volumeDownStepDb;
   config.resendVolumeOnSourceChange ??= DEFAULTS.resendVolumeOnSourceChange;
   config.streamPresets = (
     config.streamPresets || DEFAULTS.streamPresets
@@ -56,10 +58,18 @@ function GetConfigurationFields(self) {
       max: 3600,
     },
     {
-      id: "volumeStepDb",
+      id: "volumeUpStepDb",
       type: "number",
-      label: "Volume increase/decrease step (dB).",
-      default: DEFAULTS.volumeStepDb,
+      label: "Volume increase step (dB)",
+      default: DEFAULTS.volumeUpStepDb,
+      min: 1,
+      max: 10,
+    },
+    {
+      id: "volumeDownStepDb",
+      type: "number",
+      label: "Volume decrease step (dB)",
+      default: DEFAULTS.volumeDownStepDb,
       min: 1,
       max: 10,
     },

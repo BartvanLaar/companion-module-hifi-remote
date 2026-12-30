@@ -5,7 +5,7 @@ A [Bitfocus Companion](https://bitfocus.io/companion) module for controlling net
 ## Features
 
 - Play, pause, stop, next and previous track
-- Volume up/down in configurable dB steps, set a fixed volume, mute and unmute
+- Volume up/down with separately configurable dB steps, set a fixed volume, mute and unmute
 - Shuffle and repeat (queue, track, off)
 - Optional volume re-send for players that stay silent after a source change
 - Play any internet radio or audio stream by URL, optionally with a station name and logo that the player shows on its display

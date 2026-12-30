@@ -374,7 +374,7 @@ class ModuleInstance extends InstanceBase {
   async increaseVolumeAsync() {
     this.cancelVolumeResend();
     await this.sendCommandAsync(
-      `/Volume?db=${this.config.volumeStepDb}`,
+      `/Volume?db=${this.config.volumeUpStepDb}`,
       "Error increasing volume",
     );
   }
@@ -382,7 +382,7 @@ class ModuleInstance extends InstanceBase {
   async decreaseVolumeAsync() {
     this.cancelVolumeResend();
     await this.sendCommandAsync(
-      `/Volume?db=${-this.config.volumeStepDb}`,
+      `/Volume?db=${-this.config.volumeDownStepDb}`,
       "Error decreasing volume",
     );
   }

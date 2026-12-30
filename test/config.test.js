@@ -15,7 +15,8 @@ describe("config", () => {
       host: "",
       port: 11000,
       pollIntervalSeconds: 5,
-      volumeStepDb: 2,
+      volumeUpStepDb: 2,
+      volumeDownStepDb: 2,
       resendVolumeOnSourceChange: false,
       streamPresets: "",
     });
@@ -26,7 +27,8 @@ describe("config", () => {
       host: "192.168.1.20",
       port: 11001,
       pollIntervalSeconds: 10,
-      volumeStepDb: 4,
+      volumeUpStepDb: 4,
+      volumeDownStepDb: 6,
       resendVolumeOnSourceChange: true,
       streamPresets: "Jazz=https://jazz.example/live",
     });
@@ -34,7 +36,8 @@ describe("config", () => {
       host: "192.168.1.20",
       port: 11001,
       pollIntervalSeconds: 10,
-      volumeStepDb: 4,
+      volumeUpStepDb: 4,
+      volumeDownStepDb: 6,
       resendVolumeOnSourceChange: true,
       streamPresets: "Jazz=https://jazz.example/live",
     });

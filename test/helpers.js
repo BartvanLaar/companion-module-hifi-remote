@@ -243,7 +243,8 @@ async function createInstance(config = {}) {
     host: "player.local",
     port: 11000,
     pollIntervalSeconds: 3600,
-    volumeStepDb: 2,
+    volumeUpStepDb: 2,
+    volumeDownStepDb: 2,
     ...config,
   });
   const cleanup = async () => {
