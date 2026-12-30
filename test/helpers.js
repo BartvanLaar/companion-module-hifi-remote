@@ -78,6 +78,7 @@ class FakePlayer {
     this.requests = [];
     this.state = "pause";
     this.service = "Spotify";
+    this.inputId = "";
     this.shuffle = 0;
     this.repeat = 2;
     this.volume = 30;
@@ -212,6 +213,7 @@ class FakePlayer {
     return (
       `<status${etag}><state>${this.state}</state>` +
       `<service>${this.service}</service>` +
+      `<inputId>${this.inputId}</inputId>` +
       `<shuffle>${this.shuffle}</shuffle><repeat>${this.repeat}</repeat>` +
       `<volume>${this.volume}</volume><mute>${this.mute}</mute>` +
       `<name>${this.title}</name><artist>${this.artist}</artist>` +
@@ -241,7 +243,8 @@ async function createInstance(config = {}) {
     host: "player.local",
     port: 11000,
     pollIntervalSeconds: 3600,
-    volumeStepDb: 2,
+    volumeUpStepDb: 2,
+    volumeDownStepDb: 2,
     ...config,
   });
   const cleanup = async () => {
